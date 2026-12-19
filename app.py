@@ -1,0 +1,122 @@
+
+from flask import Flask, render_template, request
+from cryptography.fernet import Fernet
+from web3 import Web3
+import os
+import json
+import hashlib
+
+app = Flask(__name__)
+
+# Create encrypted folder
+os.makedirs("encrypted", exist_ok=True)
+
+# Encryption key setup
+key_file = "secret.key"
+
+if os.path.exists(key_file):
+    with open(key_file, "rb") as f:
+        key = f.read()
+else:
+    key = Fernet.generate_key()
+    with open(key_file, "wb") as f:
+        f.write(key)
+
+cipher = Fernet(key)
+
+# Connect to Ganache
+w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:7545"))
+
+if not w3.is_connected():
+    raise Exception("Ganache connection failed!")
+
+print("Ganache connected successfully!")
+
+# Load smart contract ABI
+with open("contract_abi.json", "r") as f:
+    abi = json.load(f)
+
+# Load contract address
+with open("contract_address.txt", "r") as f:
+    contract_address = f.read().strip()
+
+contract = w3.eth.contract(
+    address=Web3.to_checksum_address(contract_address),
+    abi=abi
+)
+
+account = w3.eth.accounts[0]
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/encrypt", methods=["POST"])
+def encrypt_image():
+
+    image = request.files.get("image")
+
+    if not image or image.filename == "":
+        return "Please select an image!"
+
+    image_data = image.read()
+
+    image_hash = hashlib.sha256(image_data).hexdigest()
+
+    encrypted_data = cipher.encrypt(image_data)
+
+    with open("encrypted/encrypted_image.bin", "wb") as f:
+        f.write(encrypted_data)
+
+    with open("original_hash.txt", "w") as f:
+        f.write(image_hash)
+
+    # Store hash on blockchain
+    tx_hash = contract.functions.storeHash(
+        image_hash
+    ).transact({"from": account})
+
+    w3.eth.wait_for_transaction_receipt(tx_hash)
+
+    print("Stored Hash:", image_hash)
+
+    return "Image encrypted successfully! Hash stored on blockchain: " + image_hash
+
+
+@app.route("/verify", methods=["POST"])
+def verify_image():
+
+    image = request.files.get("image")
+
+    if not image or image.filename == "":
+        return "Please select an image!"
+
+    image_data = image.read()
+
+    uploaded_hash = hashlib.sha256(image_data).hexdigest()
+
+    print("Uploaded Hash:", uploaded_hash)
+
+    # Read original hash
+    with open("original_hash.txt", "r") as f:
+        original_hash = f.read().strip()
+
+    print("Original Hash:", original_hash)
+
+    # Verify using blockchain
+    result = contract.functions.verifyHash(
+        uploaded_hash
+    ).call()
+
+    print("Blockchain Result:", result)
+
+    if uploaded_hash == original_hash and result:
+        return "Image is ORIGINAL and VERIFIED on Blockchain!"
+    else:
+        return "Image has been MODIFIED or is NOT REGISTERED!"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
