@@ -45,7 +45,7 @@ contract = w3.eth.contract(
     abi=abi
 )
 
-account = w3.eth.accounts[0]
+account = None
 
 
 @app.route("/")
