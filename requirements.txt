@@ -1,0 +1,4 @@
+Flask
+cryptography
+web3
+gunicorn
