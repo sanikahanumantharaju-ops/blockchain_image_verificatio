@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlockSecure | Image Verification</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef4ff;
+    color: #17345c;
+}
+
+header {
+    background: linear-gradient(135deg, #073b8c, #1675d1);
+    color: white;
+    padding: 22px 20px 45px;
+}
+
+.navbar {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+    font-weight: bold;
+}
+
+.hero {
+    text-align: center;
+    margin-top: 55px;
+}
+
+.hero h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 16px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+h2 {
+    color: #0754a5;
+    margin-top: 0;
+}
+
+p {
+    line-height: 1.7;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 15px;
+    margin: 15px 0;
+    border: 2px dashed #3988d8;
+    border-radius: 9px;
+    background: #f4f8ff;
+}
+
+button {
+    background: #0866c6;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #06488e;
+}
+
+.result {
+    margin-top: 18px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.step {
+    background: #f1f6ff;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+footer {
+    background: #073b8c;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    margin-top: 40px;
+}
+
+@media(max-width: 600px) {
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .nav-links a {
+        margin-left: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">🛡️ BlockSecure</div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#uploadForm">Upload</a>
+            <a href="#verifyForm">Verify</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Blockchain Image Security</h1>
+        <p>Image Encryption & Authenticity Verification System</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>📤 Upload Your Image</h2>
+        <p>Select an image to encrypt and securely register its hash on the blockchain.</p>
+
+        <form id="uploadForm">
+            <input type="file" name="image" accept="image/*" id="image" required>
+            <button type="submit">🔐 Upload & Encrypt Image</button>
+        </form>
+
+        <p id="message" class="result"></p>
+    </div>
+
+    <div class="card">
+        <h2>🛡️ Verify Image Authenticity</h2>
+        <p>Upload an image to check whether it matches the registered original image.</p>
+
+        <form id="verifyForm">
+            <input type="file" name="image" accept="image/*" required>
+            <button type="submit">Verify Image</button>
+        </form>
+
+        <p id="verifyMessage" class="result"></p>
+    </div>
+
+    <div class="card">
+        <h2>About Our Project</h2>
+        <p>
+            Our project uses blockchain technology to protect digital images
+            and verify their authenticity.
+        </p>
+        <p>
+            It encrypts uploaded images and generates a unique SHA-256 hash.
+            During verification, the hash is checked against the registered
+            hash to identify modifications.
+        </p>
+
+        <h3>Key Features</h3>
+        <ul>
+            <li>Image Encryption</li>
+            <li>SHA-256 Hash Generation</li>
+            <li>Blockchain-based Hash Storage</li>
+            <li>Image Authenticity Verification</li>
+            <li>Modified Image Detection</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>How It Works</h2>
+
+        <div class="steps">
+            <div class="step">
+                <h3>📤 1. Upload Image</h3>
+                <p>User selects an image.</p>
+            </div>
+
+            <div class="step">
+                <h3>🔐 2. Encryption</h3>
+                <p>The image is encrypted.</p>
+            </div>
+
+            <div class="step">
+                <h3>🔑 3. Hash Generation</h3>
+                <p>A unique SHA-256 hash is generated.</p>
+            </div>
+
+            <div class="step">
+                <h3>⛓️ 4. Blockchain Storage</h3>
+                <p>The hash is registered on blockchain.</p>
+            </div>
+
+            <div class="step">
+                <h3>🛡️ 5. Verification</h3>
+                <p>The uploaded image hash is checked.</p>
+            </div>
+
+            <div class="step">
+                <h3>✅ 6. Result</h3>
+                <p>The system displays the verification result.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <h3>🛡️ BlockSecure</h3>
+    <p>Blockchain Based Image Encryption and Authenticity Verification System</p>
+    <p>Department of Computer Science & Engineering</p>
+    <p>Academic Year 2025–2026</p>
+    <p>© 2026 BlockSecure. All Rights Reserved.</p>
+</footer>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const message = document.getElementById("message");
+    const formData = new FormData(this);
+
+    message.innerText = "Uploading and encrypting image...";
+
+    try {
+        const response = await fetch("/encrypt", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.text();
+        message.innerText = result;
+    } catch (error) {
+        message.innerText = "Error: " + error.message;
+    }
+});
+
+document.getElementById("verifyForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const message = document.getElementById("verifyMessage");
+
+    message.innerText = "Checking image...";
+
+    try {
+        const response = await fetch("/verify", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.text();
+        message.innerText = result;
+    } catch (error) {
+        message.innerText = "Error: " + error.message;
+    }
+});
+</script>
+
+</body>
+</html>
