@@ -25,8 +25,8 @@ else:
 cipher = Fernet(key)
 
 # Connect to Ganache
-w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:7545"))
-
+rpc_url = os.environ.get("RPC_URL", "http://127.0.0.1:7545")
+w3 = Web3(Web3.HTTPProvider(rpc_url))
 if not w3.is_connected():
     raise Exception("Ganache connection failed!")
 
