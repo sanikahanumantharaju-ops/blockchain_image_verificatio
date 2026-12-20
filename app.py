@@ -50,7 +50,8 @@ contract = w3.eth.contract(
 )
 
 # Get Ganache account
-account = w3.eth.accounts[0]
+accounts = w3.eth.accounts
+account = accounts[0] if accounts else None
 
 print("Account connected:", account)
 
