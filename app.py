@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request
 from cryptography.fernet import Fernet
 from web3 import Web3
@@ -25,8 +24,13 @@ else:
 cipher = Fernet(key)
 
 # Connect to Ganache
-rpc_url = os.environ.get("RPC_URL", "http://127.0.0.1:7545")
+rpc_url = os.environ.get(
+    "RPC_URL",
+    "http://127.0.0.1:7545"
+)
+
 w3 = Web3(Web3.HTTPProvider(rpc_url))
+
 if not w3.is_connected():
     raise Exception("Ganache connection failed!")
 
@@ -45,7 +49,10 @@ contract = w3.eth.contract(
     abi=abi
 )
 
-account = None
+# Get Ganache account
+account = w3.eth.accounts[0]
+
+print("Account connected:", account)
 
 
 @app.route("/")
@@ -63,26 +70,47 @@ def encrypt_image():
 
     image_data = image.read()
 
-    image_hash = hashlib.sha256(image_data).hexdigest()
+    if not image_data:
+        return "Selected image is empty!"
 
+    # Generate SHA-256 hash
+    image_hash = hashlib.sha256(
+        image_data
+    ).hexdigest()
+
+    # Encrypt image
     encrypted_data = cipher.encrypt(image_data)
 
-    with open("encrypted/encrypted_image.bin", "wb") as f:
+    with open(
+        "encrypted/encrypted_image.bin", "wb"
+    ) as f:
         f.write(encrypted_data)
 
+    # Save original hash
     with open("original_hash.txt", "w") as f:
         f.write(image_hash)
 
     # Store hash on blockchain
     tx_hash = contract.functions.storeHash(
         image_hash
-    ).transact({"from": account})
+    ).transact({
+        "from": account
+    })
 
-    w3.eth.wait_for_transaction_receipt(tx_hash)
+    receipt = w3.eth.wait_for_transaction_receipt(
+        tx_hash
+    )
+
+    if receipt.status != 1:
+        return "Blockchain transaction failed!"
 
     print("Stored Hash:", image_hash)
 
-    return "Image encrypted successfully! Hash stored on blockchain: " + image_hash
+    return (
+        "Image encrypted successfully! "
+        "Hash stored on blockchain: "
+        + image_hash
+    )
 
 
 @app.route("/verify", methods=["POST"])
@@ -95,17 +123,26 @@ def verify_image():
 
     image_data = image.read()
 
-    uploaded_hash = hashlib.sha256(image_data).hexdigest()
+    if not image_data:
+        return "Selected image is empty!"
+
+    # Generate uploaded image hash
+    uploaded_hash = hashlib.sha256(
+        image_data
+    ).hexdigest()
 
     print("Uploaded Hash:", uploaded_hash)
 
     # Read original hash
+    if not os.path.exists("original_hash.txt"):
+        return "No original image registered!"
+
     with open("original_hash.txt", "r") as f:
         original_hash = f.read().strip()
 
     print("Original Hash:", original_hash)
 
-    # Verify using blockchain
+    # Verify hash using blockchain
     result = contract.functions.verifyHash(
         uploaded_hash
     ).call()
@@ -113,10 +150,20 @@ def verify_image():
     print("Blockchain Result:", result)
 
     if uploaded_hash == original_hash and result:
-        return "Image is ORIGINAL and VERIFIED on Blockchain!"
+        return (
+            "Image is ORIGINAL and VERIFIED "
+            "on Blockchain!"
+        )
     else:
-        return "Image has been MODIFIED or is NOT REGISTERED!"
+        return (
+            "Image has been MODIFIED "
+            "or is NOT REGISTERED!"
+        )
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
